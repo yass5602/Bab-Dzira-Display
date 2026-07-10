@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suivi commandes — Bab Dzira</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Raleway:wght@300;400;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg:     #08202f;
+    --card:   #0d2b3e;
+    --gold:   #C9A84C;
+    --gold-lt:#E8C97A;
+    --border: rgba(201,168,76,0.18);
+    --text:   #E8C97A;
+    --muted:  rgba(232,201,122,0.45);
+    --green:  #4caf82;
+    --orange: #e09a3c;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;background:var(--bg);}
+body{
+    font-family:'Raleway',sans-serif;
+    color:var(--text);
+    display:flex;flex-direction:column;
+}
+body::before{
+    content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:
+        repeating-linear-gradient(45deg,rgba(201,168,76,.03) 0,rgba(201,168,76,.03) 1px,transparent 1px,transparent 30px),
+        repeating-linear-gradient(-45deg,rgba(201,168,76,.03) 0,rgba(201,168,76,.03) 1px,transparent 1px,transparent 30px);
+    background-size:42px 42px;
+}
+ 
+/* ── HEADER ── */
+.dsp-header{
+    position:relative;z-index:2;
+    background:rgba(6,24,36,.97);
+    border-bottom:1px solid var(--border);
+    padding:.9rem 2rem;
+    display:flex;align-items:center;justify-content:space-between;
+    flex-shrink:0;
+}
+.dsp-brand{display:flex;align-items:center;gap:.8rem;}
+.dsp-brand svg{width:32px;height:32px;fill:var(--gold);}
+.dsp-brand-text h1{
+    font-family:'Playfair Display',serif;
+    font-size:1.1rem;color:var(--gold);letter-spacing:1px;
+}
+.dsp-brand-text p{
+    font-size:.55rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:700;
+}
+.dsp-header-right{display:flex;align-items:center;gap:1.5rem;}
+.dsp-clock{
+    font-family:'JetBrains Mono',monospace;
+    font-size:1.1rem;color:var(--muted);letter-spacing:2px;
+}
+.dsp-date{font-size:.65rem;letter-spacing:2px;color:var(--muted);text-align:right;}
+.dsp-conn{
+    width:10px;height:10px;border-radius:50%;
+    background:#e05c5c;transition:background .3s;
+    flex-shrink:0;
+}
+.dsp-conn.on{
+    background:var(--green);
+    box-shadow:0 0 0 0 rgba(76,175,130,.4);
+    animation:pdot 2s ease-in-out infinite;
+}
+@keyframes pdot{0%,100%{box-shadow:0 0 0 0 rgba(76,175,130,.5);}50%{box-shadow:0 0 0 8px rgba(76,175,130,0);}}
+ 
+/* ── SLIDE CONTAINER ── */
+.slide-container{
+    flex:1;
+    position:relative;z-index:1;
+    overflow:hidden;
+}
+.slide{
+    position:absolute;inset:0;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:0;
+    opacity:0;
+    transform:translateY(30px);
+    transition:opacity .6s ease, transform .6s ease;
+    pointer-events:none;
+}
+.slide.active{
+    opacity:1;transform:translateY(0);
+    pointer-events:all;
+}
+.slide.exit{
+    opacity:0;transform:translateY(-30px);
+}
+ 
+/* ── COLONNE ── */
+.col{
+    display:flex;flex-direction:column;
+    padding:1.2rem 1.5rem;
+    gap:1rem;
+    overflow:hidden;
+}
+.col:first-child{border-right:1px solid var(--border);}
+ 
+.col-head{
+    display:flex;align-items:center;gap:.8rem;
+    flex-shrink:0;
+    padding-bottom:.8rem;
+    border-bottom:1px solid var(--border);
+}
+.col-icon{font-size:1.2rem;}
+.col-title{
+    font-family:'Playfair Display',serif;
+    font-size:1rem;
+    letter-spacing:2px;
+}
+.col-count{
+    margin-left:auto;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.75rem;color:var(--muted);
+}
+ 
+/* ── CARTES TV ── */
+.tv-cards{
+    display:flex;flex-direction:column;
+    gap:.75rem;
+    overflow-y:auto;
+    flex:1;
+}
+.tv-cards::-webkit-scrollbar{display:none;}
+ 
+.tv-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    overflow:hidden;
+    display:flex;
+    align-items:stretch;
+    animation:cardIn .4s ease both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateX(-12px);}to{opacity:1;transform:translateX(0);}}
+ 
+.tv-card-stripe{width:5px;flex-shrink:0;background:var(--orange);transition:background .4s;}
+.tv-card.ready .tv-card-stripe{background:var(--green);}
+ 
+.tv-card-body{flex:1;padding:.85rem 1.1rem;display:flex;flex-direction:column;gap:.3rem;}
+.tv-card-top{display:flex;align-items:center;justify-content:space-between;}
+.tv-card-table{
+    font-family:'Playfair Display',serif;
+    font-size:1.5rem;font-weight:700;
+    color:var(--gold);
+}
+.tv-card-num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.7rem;color:var(--muted);
+}
+.tv-card-timer{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.72rem;color:var(--muted);
+}
+.tv-card-timer.urgent{color:#e05c5c;animation:blink .9s step-end infinite;}
+@keyframes blink{50%{opacity:.3;}}
+.tv-card-status{
+    font-size:.65rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;
+    color:var(--orange);transition:color .3s;
+}
+.tv-card.ready .tv-card-status{color:var(--green);}
+ 
+/* ── SLIDE INDICATOR ── */
+.slide-indicator{
+    position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);
+    display:flex;gap:.5rem;z-index:10;
+}
+.si-dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--border);transition:background .3s;
+}
+.si-dot.active{background:var(--gold);}
+ 
+/* ── EMPTY ── */
+.col-empty{
+    flex:1;display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:.6rem;
+    color:var(--muted);font-size:.8rem;
+    opacity:.5;
+}
+.col-empty i{font-size:1.8rem;opacity:.4;}
+ 
+/* ── ICÔNES STATIONS ── */
+.tv-stations {
+    display: flex;
+    gap: 1rem;
+    margin-top: .4rem;
+}
+.tv-station {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 2px solid;
+    font-size: .9rem;
+    transition: all .4s;
+}
+.tv-station.st-progress {
+    color: var(--orange);
+    border-color: rgba(224,154,60,.5);
+    background: rgba(224,154,60,.08);
+    animation: icon-pulse 2s ease-in-out infinite;
+}
+.tv-station.st-ready {
+    color: var(--green);
+    border-color: rgba(76,175,130,.5);
+    background: rgba(76,175,130,.12);
+}
+@keyframes icon-pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(224,154,60,.3); }
+    50%      { box-shadow: 0 0 0 6px rgba(224,154,60,0); }
+}
+ 
+/* ── CONNEXION PERDUE ── */
+.dsp-offline{
+    position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);
+    background:rgba(224,92,92,.12);
+    border:1px solid rgba(224,92,92,.4);
+    border-radius:40px;
+    padding:.5rem 1.3rem;
+    font-size:.68rem;font-weight:700;letter-spacing:1.5px;
+    color:#e05c5c;
+    display:none;
+    z-index:100;
+}
+.dsp-offline.show{display:block;}
+ 
+/* ── CONFIG OVERLAY (même fonctionnement que kitchen) ── */
+.cfg-overlay{
+    position:fixed;inset:0;z-index:500;
+    background:rgba(5,18,28,.92);backdrop-filter:blur(10px);
+    display:flex;align-items:center;justify-content:center;padding:1.5rem;
+}
+.cfg-modal{
+    background:var(--card);border:1px solid rgba(201,168,76,.55);
+    border-radius:20px;width:100%;max-width:360px;overflow:hidden;
+}
+.cfg-modal::before{content:'';display:block;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+.cfg-head{padding:1.3rem 1.5rem .7rem;text-align:center;}
+.cfg-head h2{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--gold);margin-bottom:.3rem;}
+.cfg-head p{font-size:.68rem;color:var(--muted);}
+.cfg-body{padding:.5rem 1.5rem 1rem;}
+.cfg-label{font-size:.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:.35rem;display:block;}
+.cfg-input{
+    width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);
+    border-radius:10px;padding:.7rem .9rem;color:var(--text);
+    font-family:'JetBrains Mono',monospace;font-size:.88rem;
+    outline:none;transition:border-color .25s;margin-bottom:.9rem;
+}
+.cfg-input:focus{border-color:rgba(201,168,76,.55);}
+.cfg-status{font-size:.7rem;text-align:center;min-height:1.1rem;margin-bottom:.7rem;color:var(--muted);}
+.cfg-status.ok{color:var(--green);}
+.cfg-status.err{color:#e05c5c;}
+.cfg-footer{padding:.6rem 1.5rem 1.3rem;display:flex;flex-direction:column;gap:.5rem;}
+.cfg-btn-test{
+    background:transparent;border:1px solid var(--border);color:var(--muted);
+    border-radius:40px;padding:.65rem;font-family:'Raleway',sans-serif;
+    font-size:.62rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .25s;
+}
+.cfg-btn-test:hover{border-color:rgba(201,168,76,.55);color:var(--gold);}
+.cfg-btn-ok{
+    background:linear-gradient(135deg,rgba(201,168,76,.2),rgba(201,168,76,.08));
+    border:1px solid rgba(201,168,76,.5);color:var(--gold);border-radius:40px;
+    padding:.8rem;font-family:'Raleway',sans-serif;font-size:.65rem;
+    font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .25s;
+}
+.cfg-btn-ok:hover{background:rgba(201,168,76,.28);}
+</style>
+</head>
+<body>
+ 
+<!-- ── HEADER ── -->
+<div class="dsp-header">
+    <div class="dsp-brand">
+        <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="28" width="32" height="4" rx="1"/>
+            <path d="M8 28 V18 Q8 8 20 8 Q32 8 32 18 V28" fill="none" stroke="#C9A84C" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="20" y1="8" x2="20" y2="28" stroke="#C9A84C" stroke-width="1.5"/>
+            <circle cx="20" cy="6" r="2" fill="#C9A84C"/>
+        </svg>
+        <div class="dsp-brand-text">
+            <h1>Bab Dzira</h1>
+            <p>Suivi des commandes</p>
+        </div>
+    </div>
+    <div class="dsp-header-right">
+        <div>
+            <div class="dsp-clock" id="dspClock">--:--:--</div>
+            <div class="dsp-date" id="dspDate">—</div>
+        </div>
+        <div class="dsp-conn" id="dspConn"></div>
+    </div>
+</div>
+ 
+<!-- ── SLIDES ── -->
+<div class="slide-container" id="slideContainer">
+    <!-- Slide 1 : En cours + Prêtes (vue globale) -->
+    <div class="slide active" id="slide0">
+        <div class="col" id="colProgress">
+            <div class="col-head">
+                <span class="col-icon">🔥</span>
+                <span class="col-title" style="color:var(--orange)">En préparation</span>
+                <span class="col-count" id="countProgress">0</span>
+            </div>
+            <div class="tv-cards" id="cardsProgress"></div>
+        </div>
+        <div class="col" id="colReady">
+            <div class="col-head">
+                <span class="col-icon">✅</span>
+                <span class="col-title" style="color:var(--green)">Prêtes à servir</span>
+                <span class="col-count" id="countReady">0</span>
+            </div>
+            <div class="tv-cards" id="cardsReady"></div>
+        </div>
+    </div>
+</div>
+ 
+<!-- Indicateur de slide -->
+<div class="slide-indicator" id="slideIndicator">
+    <div class="si-dot active"></div>
+</div>
+ 
+<!-- Offline banner -->
+<div class="dsp-offline" id="dspOffline">
+    ⚠ Connexion au serveur perdue — reconnexion en cours…
+</div>
+ 
+<!-- Config overlay -->
+<div class="cfg-overlay" id="cfgOverlay">
+    <div class="cfg-modal">
+        <div class="cfg-head">
+            <h2>Configuration affichage</h2>
+            <p>Adresse du serveur Bab Dzira</p>
+        </div>
+        <div class="cfg-body">
+            <label class="cfg-label">Adresse IP du serveur</label>
+            <input class="cfg-input" id="cfgIp" type="text" placeholder="192.168.43.1" inputmode="url">
+            <label class="cfg-label">Port</label>
+            <input class="cfg-input" id="cfgPort" type="number" placeholder="3000" value="3000" inputmode="numeric">
+            <div class="cfg-status" id="cfgStatus">Entrez l'IP affichée dans Termux</div>
+        </div>
+        <div class="cfg-footer">
+            <button class="cfg-btn-test" id="cfgBtnTest">Tester la connexion</button>
+            <button class="cfg-btn-ok"   id="cfgBtnOk">Enregistrer et démarrer</button>
+        </div>
+    </div>
+</div>
+ 
+<script id="socketScript2"></script>
+<script>
+/* ============================================================
+   DISPLAY.JS — Interface TV / affichage suivi commandes
+============================================================ */
+ 
+var cfg = {
+    ip:   localStorage.getItem('bdz_dsp_ip')   || '',
+    port: localStorage.getItem('bdz_dsp_port') || '3000',
+};
+ 
+var orders  = {};
+var socket  = null;
+var timers  = {};
+ 
+/* ── Horloge ── */
+(function tick(){
+    var now = new Date();
+    document.getElementById('dspClock').textContent =
+        now.toLocaleTimeString('fr-FR');
+    document.getElementById('dspDate').textContent =
+        now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+    setTimeout(tick, 1000);
+})();
+ 
+/* ── Rendu ── */
+function renderDisplay() {
+    var progress = Object.values(orders).filter(function(o){ return o.globalStatus === 'progress'; });
+    var ready    = Object.values(orders).filter(function(o){ return o.globalStatus === 'ready'; });
+ 
+    document.getElementById('countProgress').textContent = progress.length;
+    document.getElementById('countReady').textContent    = ready.length;
+ 
+    renderCol('cardsProgress', progress, false);
+    renderCol('cardsReady',    ready,    true);
+}
+ 
+var STATION_ICONS = {
+    cuisine:  'fa-utensils',
+    boissons: 'fa-martini-glass-citrus'
+};
+ 
+function stationsHTML(order) {
+    return Object.keys(order.stations).map(function(key) {
+        var st      = order.stations[key];
+        var icon    = STATION_ICONS[key] || 'fa-circle';
+        var isReady = st.status === 'ready';
+        return '<span class="tv-station' + (isReady ? ' st-ready' : ' st-progress') + '">' +
+               '  <i class="fas ' + icon + '"></i>' +
+               '</span>';
+    }).join('');
+}
+ 
+function renderCol(containerId, list, isReady) {
+    var el = document.getElementById(containerId);
+    el.innerHTML = '';
+ 
+    if (list.length === 0) {
+        el.innerHTML =
+            '<div class="col-empty">' +
+            '  <i class="fas fa-' + (isReady ? 'check-circle' : 'fire-burner') + '"></i>' +
+            '  <span>' + (isReady ? 'Aucune commande prête' : 'Aucune commande en cours') + '</span>' +
+            '</div>';
+        return;
+    }
+ 
+    list.forEach(function(order) {
+        var card = document.createElement('div');
+        card.className = 'tv-card' + (isReady ? ' ready' : '');
+        card.id = 'tv-' + order.id;
+        card.innerHTML =
+            '<div class="tv-card-stripe"></div>' +
+            '<div class="tv-card-body">' +
+            '  <div class="tv-card-top">' +
+            '    <span class="tv-card-table">Table ' + order.table + '</span>' +
+            '    <span class="tv-card-num">#' + String(order.num).padStart(3,'0') + '</span>' +
+            '    <span class="tv-card-timer" id="tvtimer-' + order.id + '">0 min</span>' +
+            '  </div>' +
+            '  <div class="tv-stations">' + stationsHTML(order) + '</div>' +
+            '</div>';
+        el.appendChild(card);
+        startTimer(order.id, order.createdAt);
+    });
+}
+ 
+function startTimer(id, createdAt) {
+    if (timers[id]) clearInterval(timers[id]);
+    function tick(){
+        var el = document.getElementById('tvtimer-' + id);
+        if (!el) { clearInterval(timers[id]); return; }
+        var diff = Math.floor((Date.now() - createdAt) / 60000);
+        el.textContent = diff + ' min';
+        el.className = 'tv-card-timer' + (diff >= 15 ? ' urgent' : '');
+    }
+    tick();
+    timers[id] = setInterval(tick, 30000);
+}
+ 
+/* ── Connexion ── */
+function connectSocket() {
+    var url = 'http://' + cfg.ip + ':' + cfg.port;
+    var s = document.getElementById('socketScript2');
+    s.src = url + '/socket.io/socket.io.js';
+    s.onload = function(){
+        socket = io(url, { transports:['websocket'], reconnectionDelay:2000 });
+ 
+        socket.on('connect', function(){
+            document.getElementById('dspConn').classList.add('on');
+            document.getElementById('dspOffline').classList.remove('show');
+        });
+        socket.on('disconnect', function(){
+            document.getElementById('dspConn').classList.remove('on');
+            document.getElementById('dspOffline').classList.add('show');
+        });
+        socket.on('state', function(data){
+            orders = {};
+            data.orders.forEach(function(o){ orders[o.id] = o; });
+            renderDisplay();
+        });
+        socket.on('order:update', function(o) {
+            orders[o.id] = o;
+            renderDisplay();
+        });
+        socket.on('order:done', function(d) {
+            delete orders[d.id];
+            renderDisplay();
+        });
+    };
+    document.head.appendChild(s);
+}
+ 
+/* ── Config ── */
+var cfgOverlay = document.getElementById('cfgOverlay');
+ 
+document.getElementById('cfgBtnTest').addEventListener('click', function(){
+    var ip   = document.getElementById('cfgIp').value.trim();
+    var port = document.getElementById('cfgPort').value.trim() || '3000';
+    var st   = document.getElementById('cfgStatus');
+    if (!ip) { st.textContent='Entrez une IP'; st.className='cfg-status err'; return; }
+    st.textContent='Test…'; st.className='cfg-status';
+    fetch('http://' + ip + ':' + port + '/ping', { signal:AbortSignal.timeout(4000) })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+            if(d.ok){ st.textContent='✔ Serveur OK'; st.className='cfg-status ok'; }
+        })
+        .catch(function(){ st.textContent='✗ Introuvable'; st.className='cfg-status err'; });
+});
+ 
+document.getElementById('cfgBtnOk').addEventListener('click', function(){
+    var ip   = document.getElementById('cfgIp').value.trim();
+    var port = document.getElementById('cfgPort').value.trim() || '3000';
+    if (!ip) return;
+    cfg.ip = ip; cfg.port = port;
+    localStorage.setItem('bdz_dsp_ip',   ip);
+    localStorage.setItem('bdz_dsp_port', port);
+    cfgOverlay.style.display = 'none';
+    connectSocket();
+});
+ 
+/* ── Init ── */
+if (cfg.ip) {
+    cfgOverlay.style.display = 'none';
+    connectSocket();
+} else {
+    cfgOverlay.style.display = 'flex';
+}
+ 
+renderDisplay();
+</script>
+</body>
+</html>

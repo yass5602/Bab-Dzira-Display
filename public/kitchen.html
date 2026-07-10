@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Cuisine — Bab Dzira</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Raleway:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+    --bg:      #08202f;
+    --card:    #0d2b3e;
+    --deep:    #061824;
+    --gold:    #C9A84C;
+    --gold-lt: #E8C97A;
+    --border:  rgba(201,168,76,0.18);
+    --border-h:rgba(201,168,76,0.55);
+    --text:    #E8C97A;
+    --muted:   rgba(232,201,122,0.45);
+    --green:   #4caf82;
+    --orange:  #e09a3c;
+    --red:     #e05c5c;
+    --r:       14px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Raleway',sans-serif;
+    display:flex;flex-direction:column;
+}
+body::before{
+    content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:
+        repeating-linear-gradient(45deg,rgba(201,168,76,.03) 0,rgba(201,168,76,.03) 1px,transparent 1px,transparent 30px),
+        repeating-linear-gradient(-45deg,rgba(201,168,76,.03) 0,rgba(201,168,76,.03) 1px,transparent 1px,transparent 30px);
+    background-size:42px 42px;
+}
+ 
+/* ── TOPBAR ── */
+.topbar{
+    position:relative;z-index:10;
+    background:rgba(6,24,36,.97);
+    border-bottom:1px solid var(--border);
+    padding:.7rem 1.2rem;
+    display:flex;align-items:center;justify-content:space-between;
+    flex-shrink:0;
+}
+.topbar-brand{display:flex;align-items:center;gap:.6rem;}
+.topbar-brand svg{width:26px;height:26px;fill:var(--gold);}
+.brand-name{font-family:'Playfair Display',serif;font-size:.95rem;color:var(--gold);}
+.brand-sub{font-size:.55rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:700;}
+.topbar-right{display:flex;align-items:center;gap:.8rem;}
+.conn-dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--red);
+    transition:background .3s;
+}
+.conn-dot.on{background:var(--green);box-shadow:0 0 0 0 rgba(76,175,130,.4);animation:pdot 1.8s ease-in-out infinite;}
+@keyframes pdot{0%,100%{box-shadow:0 0 0 0 rgba(76,175,130,.5);}50%{box-shadow:0 0 0 6px rgba(76,175,130,0);}}
+.conn-label{font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
+.btn-settings{
+    background:transparent;border:1px solid var(--border);
+    color:var(--muted);width:30px;height:30px;border-radius:50%;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+    font-size:.75rem;transition:all .2s;
+}
+.btn-settings:hover{border-color:var(--border-h);color:var(--gold);}
+.clock-top{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--muted);}
+ 
+/* ── STATION SELECTOR ── */
+.station-bar{
+    position:relative;z-index:10;
+    display:flex;
+    border-bottom:1px solid var(--border);
+    flex-shrink:0;
+}
+.station-btn{
+    flex:1;padding:.6rem;
+    background:transparent;border:none;
+    font-family:'Raleway',sans-serif;font-size:.62rem;
+    font-weight:700;letter-spacing:2px;text-transform:uppercase;
+    color:var(--muted);cursor:pointer;
+    border-bottom:2px solid transparent;
+    transition:all .25s;
+}
+.station-btn.active{color:var(--gold);border-bottom-color:var(--gold);}
+.station-btn i{margin-right:.4rem;}
+ 
+/* ── MAIN SCROLL ── */
+.main-scroll{
+    flex:1;overflow-y:auto;
+    position:relative;z-index:1;
+    padding:1rem;
+    display:flex;flex-direction:column;gap:1rem;
+}
+.main-scroll::-webkit-scrollbar{width:3px;}
+.main-scroll::-webkit-scrollbar-thumb{background:rgba(201,168,76,.3);border-radius:3px;}
+ 
+/* ── SECTION ── */
+.section-head{
+    font-size:.6rem;letter-spacing:3px;text-transform:uppercase;
+    color:var(--muted);font-weight:700;
+    padding:.2rem 0;
+    border-bottom:1px solid var(--border);
+    margin-bottom:.5rem;
+}
+ 
+/* ── NOUVELLE COMMANDE — pavé numérique ── */
+.new-order-panel{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--r);
+    padding:1rem;
+}
+.table-display{
+    background:rgba(255,255,255,.04);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:.6rem 1rem;
+    margin-bottom:.8rem;
+    display:flex;align-items:center;justify-content:space-between;
+}
+.table-display-num{
+    font-family:'JetBrains Mono',monospace;
+    font-size:1.6rem;font-weight:600;
+    color:var(--gold);
+    letter-spacing:2px;
+    min-width:60px;
+}
+.table-display-label{
+    font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);
+}
+.btn-clear-num{
+    background:transparent;border:1px solid var(--border);
+    color:var(--muted);border-radius:8px;padding:.3rem .6rem;
+    font-size:.7rem;cursor:pointer;transition:all .2s;
+}
+.btn-clear-num:hover{border-color:var(--red);color:var(--red);}
+ 
+/* Grille tables rapides 1-20 */
+.quick-tables{
+    display:grid;
+    grid-template-columns:repeat(10,1fr);
+    gap:.35rem;
+    margin-bottom:.8rem;
+}
+.qt-btn{
+    aspect-ratio:1;
+    background:rgba(255,255,255,.04);
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:var(--text);
+    font-family:'JetBrains Mono',monospace;
+    font-size:.72rem;font-weight:600;
+    cursor:pointer;
+    transition:all .18s;
+    display:flex;align-items:center;justify-content:center;
+}
+.qt-btn:hover{background:rgba(201,168,76,.1);border-color:var(--border-h);}
+.qt-btn.selected{background:rgba(201,168,76,.2);border-color:var(--gold);color:var(--gold);}
+ 
+/* Pavé numérique */
+.numpad{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:.4rem;
+}
+.np-btn{
+    padding:.7rem;
+    background:rgba(255,255,255,.04);
+    border:1px solid var(--border);
+    border-radius:10px;
+    color:var(--text);
+    font-family:'JetBrains Mono',monospace;
+    font-size:1.1rem;font-weight:600;
+    cursor:pointer;
+    transition:all .15s;
+    display:flex;align-items:center;justify-content:center;
+}
+.np-btn:active{background:rgba(201,168,76,.2);border-color:var(--gold);transform:scale(.96);}
+.np-btn.np-del{color:var(--red);font-size:.85rem;}
+.np-btn.np-send{
+    grid-column:span 2;
+    background:linear-gradient(135deg,rgba(201,168,76,.2),rgba(201,168,76,.08));
+    border-color:rgba(201,168,76,.5);
+    color:var(--gold);
+    font-family:'Raleway',sans-serif;
+    font-size:.7rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;
+    gap:.5rem;
+}
+.np-btn.np-send:active{background:rgba(201,168,76,.3);}
+ 
+/* ── COMMANDES EN COURS ── */
+.orders-list{
+    display:flex;flex-direction:column;gap:.7rem;
+}
+.order-item{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--r);
+    overflow:hidden;
+    display:flex;
+    align-items:stretch;
+    transition:border-color .25s;
+    animation:slidein .3s ease both;
+}
+@keyframes slidein{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+ 
+/* Bande gauche statut */
+.order-stripe{
+    width:4px;flex-shrink:0;
+    background:var(--orange);
+    transition:background .4s;
+}
+.order-item.ready .order-stripe{background:var(--green);}
+ 
+.order-body{flex:1;padding:.75rem 1rem;display:flex;flex-direction:column;gap:.3rem;}
+.order-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;}
+.order-table{
+    font-family:'JetBrains Mono',monospace;
+    font-size:1rem;font-weight:600;color:var(--gold);
+}
+.order-num{
+    font-size:.58rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);
+}
+.order-timer{
+    font-family:'JetBrains Mono',monospace;
+    font-size:.65rem;color:var(--muted);
+}
+.order-timer.urgent{color:var(--red);animation:blink .9s step-end infinite;}
+@keyframes blink{50%{opacity:.3;}}
+ 
+.order-status-txt{
+    font-size:.65rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;
+    color:var(--orange);transition:color .3s;
+}
+.order-item.ready .order-status-txt{color:var(--green);}
+ 
+/* Boutons action */
+.order-actions{
+    display:flex;gap:.4rem;padding:.5rem .7rem .7rem;
+    align-items:center;flex-shrink:0;flex-direction:column;justify-content:center;
+}
+.btn-ready{
+    width:44px;height:44px;border-radius:50%;
+    border:2px solid rgba(76,175,130,.4);
+    background:rgba(76,175,130,.08);
+    color:rgba(76,175,130,.6);
+    font-size:1rem;cursor:pointer;
+    transition:all .25s;
+    display:flex;align-items:center;justify-content:center;
+}
+.btn-ready:hover,.order-item.ready .btn-ready{
+    background:rgba(76,175,130,.2);
+    border-color:var(--green);
+    color:var(--green);
+}
+.order-item.ready .btn-ready{
+    box-shadow:0 0 0 3px rgba(76,175,130,.2);
+}
+.btn-remove{
+    width:32px;height:32px;border-radius:50%;
+    border:1px solid var(--border);
+    background:transparent;
+    color:var(--muted);
+    font-size:.7rem;cursor:pointer;
+    transition:all .2s;
+    display:flex;align-items:center;justify-content:center;
+}
+.btn-remove:hover{border-color:var(--red);color:var(--red);background:rgba(224,92,92,.08);}
+ 
+/* ── ÉCRAN DE CONFIG ── */
+.config-overlay{
+    position:fixed;inset:0;z-index:500;
+    background:rgba(5,18,28,.92);
+    backdrop-filter:blur(10px);
+    display:flex;align-items:center;justify-content:center;
+    padding:1.5rem;
+}
+.config-modal{
+    background:var(--card);
+    border:1px solid var(--border-h);
+    border-radius:20px;
+    width:100%;max-width:380px;
+    overflow:hidden;
+}
+.config-modal::before{
+    content:'';display:block;height:3px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.config-head{
+    padding:1.4rem 1.6rem .8rem;
+    text-align:center;
+}
+.config-head h2{
+    font-family:'Playfair Display',serif;
+    font-size:1.15rem;color:var(--gold);margin-bottom:.3rem;
+}
+.config-head p{font-size:.7rem;color:var(--muted);letter-spacing:.5px;}
+.config-body{padding:.5rem 1.6rem 1rem;}
+.config-label{
+    font-size:.6rem;letter-spacing:2px;text-transform:uppercase;
+    color:var(--muted);font-weight:700;margin-bottom:.4rem;display:block;
+}
+.config-input{
+    width:100%;
+    background:rgba(255,255,255,.04);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:.75rem 1rem;
+    color:var(--text);
+    font-family:'JetBrains Mono',monospace;
+    font-size:.9rem;
+    outline:none;
+    transition:border-color .25s;
+    margin-bottom:1rem;
+}
+.config-input:focus{border-color:var(--border-h);}
+.config-status{
+    font-size:.72rem;text-align:center;
+    min-height:1.2rem;
+    margin-bottom:.8rem;
+    color:var(--muted);
+}
+.config-status.ok{color:var(--green);}
+.config-status.err{color:var(--red);}
+.config-footer{
+    padding:.8rem 1.6rem 1.4rem;
+    display:flex;flex-direction:column;gap:.6rem;
+}
+.btn-test{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--muted);border-radius:40px;
+    padding:.7rem;font-family:'Raleway',sans-serif;
+    font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+    cursor:pointer;transition:all .25s;
+}
+.btn-test:hover{border-color:var(--border-h);color:var(--gold);}
+.btn-connect{
+    background:linear-gradient(135deg,rgba(201,168,76,.2),rgba(201,168,76,.08));
+    border:1px solid rgba(201,168,76,.5);
+    color:var(--gold);border-radius:40px;
+    padding:.85rem;font-family:'Raleway',sans-serif;
+    font-size:.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+    cursor:pointer;transition:all .25s;
+}
+.btn-connect:hover{background:rgba(201,168,76,.28);border-color:var(--gold);}
+ 
+/* ── TOAST ── */
+.toast{
+    position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(60px);
+    z-index:600;
+    background:rgba(13,43,62,.97);
+    border:1px solid var(--border-h);
+    border-radius:40px;
+    padding:.55rem 1.3rem;
+    font-size:.68rem;font-weight:700;letter-spacing:1.5px;
+    color:var(--gold);white-space:nowrap;
+    transition:transform .35s cubic-bezier(.22,.68,0,1.2);
+    backdrop-filter:blur(8px);
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.green{color:var(--green);border-color:rgba(76,175,130,.5);}
+.toast.red{color:var(--red);border-color:rgba(224,92,92,.5);}
+</style>
+</head>
+<body>
+ 
+<!-- ── TOPBAR ── -->
+<div class="topbar">
+    <div class="topbar-brand">
+        <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="28" width="32" height="4" rx="1"/>
+            <path d="M8 28 V18 Q8 8 20 8 Q32 8 32 18 V28" fill="none" stroke="#C9A84C" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="20" y1="8" x2="20" y2="28" stroke="#C9A84C" stroke-width="1.5"/>
+            <circle cx="20" cy="6" r="2" fill="#C9A84C"/>
+        </svg>
+        <div>
+            <div class="brand-name">Bab Dzira</div>
+            <div class="brand-sub">Cuisine</div>
+        </div>
+    </div>
+    <div class="topbar-right">
+        <span class="clock-top" id="clock">--:--</span>
+        <div class="conn-dot" id="connDot"></div>
+        <span class="conn-label" id="connLabel">Hors ligne</span>
+        <button class="btn-settings" id="btnSettings" title="Paramètres">
+            <i class="fas fa-sliders"></i>
+        </button>
+    </div>
+</div>
+ 
+<!-- ── STATION ── -->
+<div class="station-bar">
+    <button class="station-btn active" data-station="cuisine" id="stationCuisine">
+        <i class="fas fa-utensils"></i>
+    </button>
+    <button class="station-btn" data-station="boissons" id="stationBoissons">
+        <i class="fas fa-martini-glass-citrus"></i>
+    </button>
+</div>
+ 
+<!-- ── MAIN ── -->
+<div class="main-scroll">
+ 
+    <!-- Nouvelle commande -->
+    <div class="new-order-panel">
+        <div class="section-head">Nouvelle commande</div>
+ 
+        <!-- Affichage numéro saisi -->
+        <div class="table-display">
+            <div>
+                <div class="table-display-label">Table sélectionnée</div>
+                <div class="table-display-num" id="tableDisplay">—</div>
+            </div>
+            <button class="btn-clear-num" id="btnClearNum">
+                <i class="fas fa-times"></i> Effacer
+            </button>
+        </div>
+ 
+        <!-- Raccourcis tables 1–20 -->
+        <div class="quick-tables" id="quickTables"></div>
+ 
+        <!-- Pavé numérique (tables 21–50 ou saisie libre) -->
+        <div class="numpad" id="numpad">
+            <button class="np-btn" data-n="1">1</button>
+            <button class="np-btn" data-n="2">2</button>
+            <button class="np-btn" data-n="3">3</button>
+            <button class="np-btn" data-n="4">4</button>
+            <button class="np-btn" data-n="5">5</button>
+            <button class="np-btn" data-n="6">6</button>
+            <button class="np-btn" data-n="7">7</button>
+            <button class="np-btn" data-n="8">8</button>
+            <button class="np-btn" data-n="9">9</button>
+            <button class="np-btn np-del" id="npDel"><i class="fas fa-delete-left"></i></button>
+            <button class="np-btn" data-n="0">0</button>
+            <button class="np-btn np-send" id="npSend">
+                <i class="fas fa-paper-plane"></i>Envoyer
+            </button>
+        </div>
+    </div>
+ 
+    <!-- Commandes en cours -->
+    <div>
+        <div class="section-head">Commandes en cours</div>
+        <div class="orders-list" id="ordersList">
+            <!-- injecté par JS -->
+        </div>
+        <div id="emptyOrders" style="text-align:center;padding:1.5rem;color:var(--muted);font-size:.78rem;">
+            Aucune commande en cours
+        </div>
+    </div>
+ 
+</div>
+ 
+<!-- ── ÉCRAN CONFIG ── -->
+<div class="config-overlay" id="configOverlay">
+    <div class="config-modal">
+        <div class="config-head">
+            <h2>Configuration</h2>
+            <p>Adresse du serveur Bab Dzira</p>
+        </div>
+        <div class="config-body">
+            <label class="config-label">Adresse IP du serveur</label>
+            <input class="config-input" id="cfgIp"
+                   type="text" placeholder="192.168.43.1"
+                   value="" inputmode="url">
+            <label class="config-label">Port</label>
+            <input class="config-input" id="cfgPort"
+                   type="number" placeholder="3000"
+                   value="3000" inputmode="numeric">
+            <div class="config-status" id="cfgStatus">
+                Entrez l'IP affichée dans Termux
+            </div>
+        </div>
+        <div class="config-footer">
+            <button class="btn-test" id="btnTest">
+                <i class="fas fa-plug"></i> Tester la connexion
+            </button>
+            <button class="btn-connect" id="btnConnect">
+                <i class="fas fa-check"></i> Enregistrer et démarrer
+            </button>
+        </div>
+    </div>
+</div>
+ 
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+ 
+<!-- Socket.io chargé depuis le serveur local -->
+<script id="socketScript"></script>
+<script>
+/* ============================================================
+   KITCHEN.JS — Interface cuistot
+============================================================ */
+ 
+/* ── Config persistante ── */
+var cfg = {
+    ip:   localStorage.getItem('bdz_ip')   || '',
+    port: localStorage.getItem('bdz_port') || '3000',
+};
+ 
+/* ── État ── */
+var currentStation = 'cuisine';
+var tableInput     = '';
+var orders         = {};   // id → order
+var socket         = null;
+var timers         = {};
+ 
+/* ── DOM ── */
+var tableDisplay = document.getElementById('tableDisplay');
+var ordersList   = document.getElementById('ordersList');
+var emptyOrders  = document.getElementById('emptyOrders');
+var connDot      = document.getElementById('connDot');
+var connLabel    = document.getElementById('connLabel');
+var configOverlay= document.getElementById('configOverlay');
+var cfgIp        = document.getElementById('cfgIp');
+var cfgPort      = document.getElementById('cfgPort');
+var cfgStatus    = document.getElementById('cfgStatus');
+var toast        = document.getElementById('toast');
+ 
+/* ── Horloge ── */
+setInterval(function(){
+    document.getElementById('clock').textContent =
+        new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+}, 1000);
+ 
+/* ── Raccourcis tables 1–20 ── */
+var qt = document.getElementById('quickTables');
+for (var t = 1; t <= 20; t++) {
+    (function(num){
+        var b = document.createElement('button');
+        b.className = 'qt-btn';
+        b.textContent = num;
+        b.dataset.table = num;
+        b.addEventListener('click', function(){
+            setTable(String(num));
+            document.querySelectorAll('.qt-btn').forEach(function(x){ x.classList.remove('selected'); });
+            b.classList.add('selected');
+        });
+        qt.appendChild(b);
+    })(t);
+}
+ 
+/* ── Pavé numérique ── */
+document.querySelectorAll('.np-btn[data-n]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+        if (tableInput.length >= 2) return;
+        tableInput += btn.dataset.n;
+        updateTableDisplay();
+        /* Désélectionner les raccourcis rapides */
+        document.querySelectorAll('.qt-btn').forEach(function(x){ x.classList.remove('selected'); });
+        /* Sélectionner le raccourci si numéro 1-20 */
+        var num = parseInt(tableInput, 10);
+        if (num >= 1 && num <= 20) {
+            var matching = document.querySelector('.qt-btn[data-table="' + num + '"]');
+            if (matching) matching.classList.add('selected');
+        }
+    });
+});
+document.getElementById('npDel').addEventListener('click', function(){
+    tableInput = tableInput.slice(0, -1);
+    updateTableDisplay();
+    document.querySelectorAll('.qt-btn').forEach(function(x){ x.classList.remove('selected'); });
+});
+document.getElementById('btnClearNum').addEventListener('click', clearTable);
+document.getElementById('npSend').addEventListener('click', sendOrder);
+ 
+function setTable(num) {
+    tableInput = num;
+    updateTableDisplay();
+}
+function clearTable() {
+    tableInput = '';
+    updateTableDisplay();
+    document.querySelectorAll('.qt-btn').forEach(function(x){ x.classList.remove('selected'); });
+}
+function updateTableDisplay() {
+    tableDisplay.textContent = tableInput || '—';
+}
+ 
+/* ── Station ── */
+document.querySelectorAll('.station-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+        document.querySelectorAll('.station-btn').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        currentStation = btn.dataset.station;
+    });
+});
+ 
+/* ── Envoyer commande ── */
+function sendOrder() {
+    var num = parseInt(tableInput, 10);
+    if (!tableInput || isNaN(num) || num < 1 || num > 50) {
+        showToast('Numéro de table invalide (1-50)', 'red'); return;
+    }
+    if (!socket || !socket.connected) {
+        showToast('Non connecté au serveur', 'red'); return;
+    }
+    socket.emit('order:new', { table: num, station: currentStation });
+    /* Le serveur regroupe par table — une seule card sur le display */
+    showToast('Commande table ' + num + ' envoyée ✔', 'green');
+    clearTable();
+}
+ 
+/* ── Rendu des commandes ── */
+var STATION_ICONS = {
+    cuisine:  'fa-utensils',
+    boissons: 'fa-martini-glass-citrus'
+};
+ 
+function renderOrders() {
+    /* Afficher uniquement les commandes qui ont une station du cuistot connecté */
+    var list = Object.values(orders).filter(function(o) {
+        return o.stations && o.stations[currentStation];
+    });
+    ordersList.innerHTML = '';
+    emptyOrders.style.display = list.length === 0 ? 'block' : 'none';
+ 
+    list.forEach(function(order) {
+        var stStatus = order.stations[currentStation].status;
+        var isReady  = stStatus === 'ready';
+        var icon     = STATION_ICONS[currentStation] || 'fa-utensils';
+ 
+        var el = document.createElement('div');
+        el.className = 'order-item' + (isReady ? ' ready' : '');
+        el.id = 'oi-' + order.id;
+        el.innerHTML =
+            '<div class="order-stripe"></div>' +
+            '<div class="order-body">' +
+            '  <div class="order-top">' +
+            '    <span class="order-table">Table ' + order.table + '</span>' +
+            '    <span class="order-num">#' + String(order.num).padStart(3,'0') + '</span>' +
+            '    <span class="order-timer" id="timer-' + order.id + '">0 min</span>' +
+            '  </div>' +
+            '  <div class="order-status-txt">' +
+            '    <i class="fas ' + icon + '" style="margin-right:.4rem;"></i>' +
+            (isReady ? 'Prête' : 'En cours') +
+            '  </div>' +
+            '</div>' +
+            '<div class="order-actions">' +
+            '  <button class="btn-ready" data-id="' + order.id + '" data-station="' + currentStation + '" title="Prête / En cours">' +
+            '    <i class="fas fa-check"></i>' +
+            '  </button>' +
+            '  <button class="btn-remove" data-id="' + order.id + '" title="Retirer">' +
+            '    <i class="fas fa-times"></i>' +
+            '  </button>' +
+            '</div>';
+        ordersList.appendChild(el);
+        startTimer(order.id, order.createdAt);
+    });
+}
+ 
+/* ── Timer ── */
+function startTimer(id, createdAt) {
+    if (timers[id]) clearInterval(timers[id]);
+    function tick(){
+        var el = document.getElementById('timer-' + id);
+        if (!el) { clearInterval(timers[id]); return; }
+        var diff = Math.floor((Date.now() - createdAt) / 60000);
+        el.textContent = diff + ' min';
+        el.className = 'order-timer' + (diff >= 15 ? ' urgent' : '');
+    }
+    tick();
+    timers[id] = setInterval(tick, 30000);
+}
+ 
+/* ── Délégation clicks sur les commandes ── */
+ordersList.addEventListener('click', function(e){
+    var btnReady  = e.target.closest('.btn-ready');
+    var btnRemove = e.target.closest('.btn-remove');
+ 
+    if (btnReady) {
+        var id      = btnReady.dataset.id;
+        var station = btnReady.dataset.station;
+        var order   = orders[id];
+        if (!order || !order.stations[station]) return;
+        var stStatus = order.stations[station].status;
+        if (stStatus === 'ready') {
+            socket.emit('order:progress', { table: order.table, station: station });
+        } else {
+            socket.emit('order:ready',    { table: order.table, station: station });
+        }
+    }
+    if (btnRemove) {
+        var id2   = btnRemove.dataset.id;
+        var order2 = orders[id2];
+        if (confirm('Retirer la commande table ' + (order2 ? order2.table : '') + ' ?')) {
+            socket.emit('order:done', { table: order2.table });
+        }
+    }
+});
+ 
+/* ── Connexion Socket.io ── */
+function connectSocket() {
+    var url = 'http://' + cfg.ip + ':' + cfg.port;
+ 
+    /* Charger socket.io depuis le serveur local */
+    var s = document.getElementById('socketScript');
+    s.src = url + '/socket.io/socket.io.js';
+    s.onload = function(){
+        socket = io(url, { transports:['websocket'], reconnectionDelay:2000 });
+ 
+        socket.on('connect', function(){
+            connDot.classList.add('on');
+            connLabel.textContent = 'En ligne';
+            showToast('Connecté au serveur ✔', 'green');
+        });
+        socket.on('disconnect', function(){
+            connDot.classList.remove('on');
+            connLabel.textContent = 'Hors ligne';
+        });
+ 
+        /* État initial */
+        socket.on('state', function(data){
+            orders = {};
+            data.orders.forEach(function(o){ orders[o.id] = o; });
+            renderOrders();
+        });
+ 
+        socket.on('order:update', function(o) {
+            orders[o.id] = o;
+            renderOrders();
+        });
+        socket.on('order:done', function(d) {
+            delete orders[d.id];
+            renderOrders();
+        });
+    };
+    s.onerror = function(){ showToast('Impossible de joindre le serveur', 'red'); };
+    document.head.appendChild(s);
+}
+ 
+/* ── Écoute changement de station → re-render ── */
+document.querySelectorAll('.station-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){ renderOrders(); });
+});
+ 
+/* ── Config ── */
+document.getElementById('btnSettings').addEventListener('click', function(){
+    cfgIp.value   = cfg.ip;
+    cfgPort.value = cfg.port;
+    cfgStatus.textContent = '';
+    cfgStatus.className = 'config-status';
+    configOverlay.style.display = 'flex';
+});
+ 
+document.getElementById('btnTest').addEventListener('click', function(){
+    var ip   = cfgIp.value.trim();
+    var port = cfgPort.value.trim() || '3000';
+    if (!ip) { cfgStatus.textContent = 'Entrez une adresse IP'; cfgStatus.className='config-status err'; return; }
+    cfgStatus.textContent = 'Test en cours…';
+    cfgStatus.className = 'config-status';
+    fetch('http://' + ip + ':' + port + '/ping', { signal: AbortSignal.timeout(4000) })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+            if (d.ok) {
+                cfgStatus.textContent = '✔ Serveur trouvé ! (uptime ' + d.uptime + 's)';
+                cfgStatus.className = 'config-status ok';
+            }
+        })
+        .catch(function(){
+            cfgStatus.textContent = '✗ Serveur introuvable — vérifiez l\'IP et le port';
+            cfgStatus.className = 'config-status err';
+        });
+});
+ 
+document.getElementById('btnConnect').addEventListener('click', function(){
+    var ip   = cfgIp.value.trim();
+    var port = cfgPort.value.trim() || '3000';
+    if (!ip) { cfgStatus.textContent = 'Entrez une adresse IP'; cfgStatus.className='config-status err'; return; }
+    cfg.ip   = ip;
+    cfg.port = port;
+    localStorage.setItem('bdz_ip',   ip);
+    localStorage.setItem('bdz_port', port);
+    configOverlay.style.display = 'none';
+    connectSocket();
+});
+ 
+/* ── Toast ── */
+var toastTimer = null;
+function showToast(msg, type) {
+    toast.textContent = msg;
+    toast.className   = 'toast show' + (type ? ' ' + type : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2800);
+}
+ 
+/* ── Init ── */
+if (cfg.ip) {
+    /* IP déjà connue → connexion directe */
+    cfgIp.value   = cfg.ip;
+    cfgPort.value = cfg.port;
+    connectSocket();
+    configOverlay.style.display = 'none';
+} else {
+    /* Premier lancement → afficher la config */
+    configOverlay.style.display = 'flex';
+}
+ 
+renderOrders();
+</script>
+</body>
+</html>
+
